@@ -1175,6 +1175,27 @@ function calcular() {
 
     resultadoAtual = { bruto, cfg, valores };
     renderizarResultado(bruto, cfg, valores);
+    vibrarResultado();
+}
+
+/**
+ * Aplica a classe `.vibrar` ao card de resultado (ou à calculator-box
+ * se o card ainda não existir). Remove-a ao fim da animação para
+ * permitir vibrações sucessivas.
+ */
+function vibrarResultado() {
+    const alvo = document.querySelector("#resultado .taxa-card")
+        || document.querySelector(".calculator-box");
+    if (!alvo) return;
+
+    alvo.classList.remove("vibrar");
+    // forçar reflow para a animação reiniciar se já estava a vibrar
+    void alvo.offsetWidth;
+    alvo.classList.add("vibrar");
+
+    alvo.addEventListener("animationend", () => {
+        alvo.classList.remove("vibrar");
+    }, { once: true });
 }
 
 

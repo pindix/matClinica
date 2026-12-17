@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <style>
+    :root { --bg-inline: white; --text-inline: #1a2a21; }
+    [data-theme="dark"] { --bg-inline: black; --text-inline: white; }
+    html { background-color: var(--bg-inline); }
+    body { background-color: var(--bg-inline); color: var(--text-inline); }
+    body::before { display: none; }
+    </style>
+
+    <script>
+    (function() {
+        const tema = localStorage.getItem('tema');
+        if (tema === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.body.setAttribute('data-theme', 'dark');
+        }
+    })();
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculadora de taxas epidemiológicas: incidência, prevalência, mortalidade, letalidade, taxa de ataque e mais. Ferramenta gratuita da MatClínica.">
+    <title>Calculadora de Taxas Epidemiológicas | MatClínica</title>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/imagens/logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/imagens/logo.png">
+    <link rel="apple-touch-icon" href="../assets/imagens/logo.png">
+</head>
+<body>
+
+    <!-- ============================================================
+         HEADER
+         ============================================================ -->
+    <header class="web-header">
+        <div class="header-controls">
+            <a href="../index.html" class="btn-icon" title="Início">
+                <i class="ri-arrow-left-line"></i><span>Início</span>
+            </a>
+            <span class="divider-header">|</span>
+            <!-- <a href="../ajuda/index.html#taxas" class="btn-icon" title="Ajuda">
+                <i class="ri-question-line"></i><span>Ajuda</span>
+            </a> 
+            <span class="divider-header">|</span> --->
+            <button class="btn-icon theme-toggle" id="themeBtn" title="Mudar Tema">
+                <i class="ri-moon-line" id="themeIcon"></i><span>Tema</span>
+            </button>
+        </div>
+        <div class="header-title">
+            <span class="tool-badge">Taxas Epidemiológicas</span>
+        </div>
+    </header>
+
+    <!-- ============================================================
+         MAIN TOOL
+         ============================================================ -->
+    <section class="main-tool">
+
+        <!-- ===== SELECT DE FAIXA (fora da calculator-box) ===== -->
+        <div class="fonte-referencia-wrapper">
+            <div class="custom-select" id="faixaSelect">
+                <div class="custom-select-trigger" onclick="toggleCustomSelect('faixaSelect')">
+                    <span class="floating-label">Tipo de Taxa</span>
+                    <span id="faixaSelecionada">Selecione uma taxa…</span>
+                    <i class="ri-arrow-down-s-line" id="faixaArrow"></i>
+                </div>
+                <div class="custom-select-options" id="faixaOptions"></div>
+            </div>
+        </div>
+
+        <!-- ===== CALCULATOR BOX ===== -->
+        <div class="calculator-box" data-aos="fade-up">
+
+            <!-- Estado vazio -->
+            <div class="estado-vazio" id="estadoVazio">
+                <i class="ri-bar-chart-box-line"></i>
+                <p>Selecione uma <strong>taxa</strong> acima para começar.</p>
+            </div>
+
+            <!-- Campos dinâmicos + multiplicador -->
+            <div class="campos-taxa" id="camposTaxa" style="display:none;">
+                <div class="campos-grid" id="camposGrid"></div>
+
+                <div class="custom-select multiplicador-select" id="multiplicadorSelect">
+                    <div class="custom-select-trigger" onclick="toggleCustomSelect('multiplicadorSelect')">
+                        <span class="floating-label">Multiplicador</span>
+                        <span id="multiplicadorSelecionado">10² • 1 000</span>
+                        <i class="ri-arrow-down-s-line" id="multiplicadorArrow"></i>
+                    </div>
+                    <div class="custom-select-options" id="multiplicadorOptions"></div>
+                </div>
+            </div>
+
+            <!-- Botões -->
+            <div class="caxa_de_botoes" id="caxaBotoes" style="display:none;">
+                <button class="botao" onclick="calcular()">Calcular</button>
+                <i class="ri-delete-bin-line" id="limpador" onclick="limpar()"></i>
+            </div>
+        </div>
+
+        <!-- ===== RESULTADO ===== -->
+        <div class="resultado-display" id="resultado" data-aos="fade-up" data-aos-delay="100"></div>
+
+    </section>
+
+    <!-- ============================================================
+         MODAL
+         ============================================================ -->
+    <div id="meuModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <h3><i class="ri-alert-fill"></i>Sistema de Segurança</h3>
+            <p id="modalMensagem"></p>
+            <button onclick="fecharModal()">Entendido</button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         FOOTER
+         ============================================================ -->
+    <footer class="site-footer">
+
+        <div class="sf-topo">
+            <div class="sf-marca">
+                <div class="sf-marca-logo">
+                    <span class="sf-marca-icone"><i class="ri-heart-pulse-fill"></i></span>
+                    <div class="sf-marca-texto">
+                        <strong class="sf-marca-nome">MatClínica</strong>
+                        <span class="sf-marca-tagline">Fim dos Cálculos na Saúde</span>
+                    </div>
+                </div>
+                <p class="sf-marca-descricao">
+                    Ferramentas clínicas para profissionais e estudantes de saúde.
+                    Menos tempo nas contas, mais tempo a cuidar.
+                </p>
+            </div>
+
+            <div class="sf-acoes">
+                <a href="../index.html#reportar-erro" class="sf-acao">
+                    <i class="ri-error-warning-line"></i>
+                    <span class="sf-acao-conteudo"><strong>Reportar Erro</strong></span>
+                    <i class="ri-arrow-right-line sf-acao-seta"></i>
+                </a>
+                <a href="#" class="sf-acao">
+                    <i class="ri-google-play-line"></i>
+                    <span class="sf-acao-conteudo"><strong>Baixar APP</strong></span>
+                    <i class="ri-arrow-right-line sf-acao-seta"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="sf-separador"></div>
+
+        <div class="sf-corpo">
+            <div class="sf-coluna">
+                <div class="sf-seccao">
+                    <small>Ferramentas</small>
+                    <h3>Outras Ferramentas</h3>
+                </div>
+
+                <nav class="sf-ferramentas">
+                    <a href="../dosagem/index.html" class="sf-ferramenta">
+                        <span class="sf-ferramenta-icone"><i class="ri-capsule-line"></i></span>
+                        <span class="sf-ferramenta-nome">Dosagem</span>
+                        <i class="ri-arrow-right-line sf-ferramenta-seta"></i>
+                    </a>
+                    <a href="../formula_internacional/index.html" class="sf-ferramenta">
+                        <span class="sf-ferramenta-icone"><i class="ri-global-line"></i></span>
+                        <span class="sf-ferramenta-nome">Fórmula Internacional</span>
+                        <i class="ri-arrow-right-line sf-ferramenta-seta"></i>
+                    </a>
+                    <a href="../sinais_vitais/index.html" class="sf-ferramenta">
+                        <span class="sf-ferramenta-icone"><i class="ri-heart-pulse-line"></i></span>
+                        <span class="sf-ferramenta-nome">Sinais Vitais</span>
+                        <i class="ri-arrow-right-line sf-ferramenta-seta"></i>
+                    </a>
+                    <a href="../gotejamento/index.html" class="sf-ferramenta">
+                        <span class="sf-ferramenta-icone"><i class="ri-water-flash-line"></i></span>
+                        <span class="sf-ferramenta-nome">Gotejamento</span>
+                        <i class="ri-arrow-right-line sf-ferramenta-seta"></i>
+                    </a>
+                </nav>
+
+                <a href="../index.html#ferramentas" class="sf-ver-todas">
+                    <span>Ver todas as ferramentas</span>
+                    <i class="ri-arrow-right-line"></i>
+                </a>
+            </div>
+
+            <aside class="sf-coluna">
+                <div class="sf-seccao">
+                    <small>Rigor Científico &amp; Confiabilidade</small>
+                    <h3>Aviso Importante</h3>
+                </div>
+
+                <div class="sf-aviso">
+                    <i class="ri-alert-line"></i>
+                    <p>Esta ferramenta é um auxiliar de cálculo. A conferência com os protocolos institucionais e a
+                        literatura, bem como a opinião do especialista, são indispensáveis.</p>
+                </div>
+            </aside>
+        </div>
+
+        <div class="sf-separador"></div>
+
+        <div class="sf-base">
+            <span class="sf-base-info">
+                <strong>Mpindi TecMed</strong>
+                <em>·</em>
+                <span>Plataforma MatClínica</span>
+            </span>
+            <span class="sf-copyright">© 2026 Mpindi TecMed</span>
+        </div>
+
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script> AOS.init({ duration: 1000, once: true }); </script>
+    <script src="script.js"></script>
+</body>
+</html>
